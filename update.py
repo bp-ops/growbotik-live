@@ -2,8 +2,17 @@
 Usage: python3 update.py charges1.json [charges2.json ...]
 Each file = the JSON returned by Stripe's charge search (object 'search_result' with 'data').
 Counts successful, non-refunded Impactly payments (597/595) since the campaign start (Nov 1, 2026).
-Never writes names or emails: only a count, a check time and the buyer's state/country."""
-import json, sys, time
+Never writes names or emails: only a count, a check time, a guessed first name and the buyer's state/country."""
+import json, sys, time, re, os
+NAMES=set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'first_names.txt')).read().split())
+def first(e):
+    # first name only, guessed from the receipt email (e.g. james.smith@ -> James). The email itself is never written out.
+    if not e: return None
+    tok=re.split(r'[._\-+0-9]+',e.split('@')[0].lower())[0]
+    if tok in NAMES: return tok.capitalize()
+    for k in range(min(len(tok),10),3,-1):
+        if tok[:k] in NAMES: return tok[:k].capitalize()
+    return None
 TOTAL = 200
 START = 1793491200          # 2026-11-01 00:00 UTC
 REOPEN = 1796234400         # Wed 2026-12-02 20:00 Israel (18:00 UTC), when more spots opened
@@ -30,6 +39,10 @@ cap=TOTAL
 while sold>=cap: cap+=10        # sold out in downtime -> open 10 more, never show 0
 ok.sort(key=lambda c:-c['created'])
 out={'left':cap-sold,'gone':sold,'since_wed':sum(c['created']>=REOPEN for c in ok),'checked':int(time.time()),
-     'recent':[{'place':place((c.get('billing_details') or {}).get('address')),'t':c['created']} for c in ok[:5]]}
+     'recent':[]}
+named=[c for c in ok if first(c.get('receipt_email'))]
+for c in (named[:5] if len(named)>=5 else named+[c for c in ok if c not in named][:5-len(named)]):
+    out['recent'].append({'name':first(c.get('receipt_email')) or 'New member','place':place((c.get('billing_details') or {}).get('address')),'t':c['created']})
+out['recent'].sort(key=lambda r:-r['t'])
 json.dump(out,open('live.json','w'),separators=(',',':'))
 print(json.dumps(out))
