@@ -4,7 +4,17 @@ Each file = the JSON returned by Stripe's charge search (object 'search_result' 
 Counts successful, non-refunded Impactly payments (597/595) since the campaign start (Nov 1, 2026).
 Never writes names or emails: only a count, a check time, a guessed first name and the buyer's state/country."""
 import json, sys, time, re, os
-NAMES=set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'first_names.txt')).read().split())
+HERE=os.path.dirname(os.path.abspath(__file__))
+NAMES=set(open(os.path.join(HERE,'first_names.txt')).read().split())
+import hashlib
+try: KNOWN=json.load(open(os.path.join(HERE,'names.json')))   # sha256(email)[:16] -> first name from the member list (no emails stored)
+except Exception: KNOWN={}
+def known(*emails):
+    for e in emails:
+        if e:
+            n=KNOWN.get(hashlib.sha256(e.strip().lower().encode()).hexdigest()[:16])
+            if n: return n
+    return None
 def first(e):
     # first name only, guessed from the receipt email (e.g. james.smith@ -> James). The email itself is never written out.
     if not e: return None
@@ -41,7 +51,7 @@ ok.sort(key=lambda c:-c['created'])
 out={'left':cap-sold,'gone':sold,'since_wed':sum(c['created']>=REOPEN for c in ok),'checked':int(time.time()),
      'recent':[]}
 for c in ok[:150]:
-    out['recent'].append({'name':first(c.get('receipt_email')) or 'New member','place':place((c.get('billing_details') or {}).get('address')),'t':c['created']})
+    out['recent'].append({'name':known(c.get('receipt_email'),(c.get('billing_details') or {}).get('email')) or first(c.get('receipt_email')) or 'New member','place':place((c.get('billing_details') or {}).get('address')),'t':c['created']})
 out['latest']=[r for r in out['recent'] if r['name']!='New member'][:3]
 json.dump(out,open('live.json','w'),separators=(',',':'))
 print(json.dumps(out))
