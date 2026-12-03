@@ -21,6 +21,14 @@
       p=null;
     }
     if(p){p.on('play',onPlay);p.on('playing',onPlay);p.on('pause',onStop);p.on('ended',onStop);}
+    /* live cards over the video: same windows as the page script (which can't bind if Vimeo loads late) */
+    var A=document.getElementById('ovA'),B=document.getElementById('ovB'),N=document.getElementById('ovNames');
+    var WIN_A=[77.29,109.29],NAMES_AT=92.89,WIN_B=[212.19,218.09];
+    function ready(){return !!(A&&/\d/.test(A.textContent||''));}
+    if(p){p.on('timeupdate',function(e){var t=e.seconds,r=ready();
+      if(A)A.classList.toggle('wk-on',r&&t>=WIN_A[0]&&t<WIN_A[1]);
+      if(N)N.style.visibility=(t>=NAMES_AT)?'visible':'hidden';
+      if(B)B.classList.toggle('wk-on',r&&t>=WIN_B[0]&&t<WIN_B[1]);});}
     btn.addEventListener('click',function(ev){
       ev.preventDefault();
       if(!p){fallback();return;}
