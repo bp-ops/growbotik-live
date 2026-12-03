@@ -20,6 +20,14 @@
       try{var u=new URL(f.src);u.searchParams.set('controls','1');u.searchParams.set('autoplay','1');f.src=u.toString();}catch(e){}
       p=null;
     }
+    /* resume where they left off after a refresh */
+    var KEY='wk_pos_1252441316',last=0;
+    if(p){
+      try{var saved=parseFloat(localStorage.getItem(KEY)||'0');
+        if(saved>5)p.getDuration().then(function(d){if(saved<d-8)p.setCurrentTime(saved).catch(function(){});}).catch(function(){});}catch(e){}
+      p.on('timeupdate',function(e){if(Math.abs(e.seconds-last)>=2){last=e.seconds;try{localStorage.setItem(KEY,String(e.seconds));}catch(x){}}});
+      p.on('ended',function(){try{localStorage.removeItem(KEY);}catch(x){}});
+    }
     if(p){p.on('play',onPlay);p.on('playing',onPlay);p.on('pause',onStop);p.on('ended',onStop);}
     /* live cards over the video: same windows as the page script (which can't bind if Vimeo loads late) */
     var A=document.getElementById('ovA'),B=document.getElementById('ovB'),N=document.getElementById('ovNames');
