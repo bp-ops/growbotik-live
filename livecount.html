@@ -23,7 +23,7 @@
       v=v.replace(/\b(100|150|200) SPOTS ONLY\b/g,'LIMITED SPOTS').replace(/\b(100|150|200) spots only\b/gi,'Limited spots')
          .replace(/\ball (100|150|200) spots are taken\b/gi,'the last spot is taken')
          .replace(/\b(the )(100|150|200) spots\b/gi,'$1spots')
-         .replace(/\bJoin the (100|150|200)\b/g,'Join them')
+         .replace(/\bJoin the (100|150|200)\b/g,'Grab a spot')
          .replace(/\bOnly (100|150|200) /g,'Only ');
       if(v!==n.nodeValue)n.nodeValue=v;});
   }catch(e){}}
