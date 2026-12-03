@@ -40,9 +40,8 @@ while sold>=cap: cap+=10        # sold out in downtime -> open 10 more, never sh
 ok.sort(key=lambda c:-c['created'])
 out={'left':cap-sold,'gone':sold,'since_wed':sum(c['created']>=REOPEN for c in ok),'checked':int(time.time()),
      'recent':[]}
-named=[c for c in ok if first(c.get('receipt_email'))]
-for c in (named[:5] if len(named)>=5 else named+[c for c in ok if c not in named][:5-len(named)]):
+for c in ok[:150]:
     out['recent'].append({'name':first(c.get('receipt_email')) or 'New member','place':place((c.get('billing_details') or {}).get('address')),'t':c['created']})
-out['recent'].sort(key=lambda r:-r['t'])
+out['latest']=[r for r in out['recent'] if r['name']!='New member'][:3]
 json.dump(out,open('live.json','w'),separators=(',',':'))
 print(json.dumps(out))
