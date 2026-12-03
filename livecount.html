@@ -5,6 +5,7 @@
   function dy(ts){try{return new Date(ts*1000).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'});}catch(e){return '';}}
   function apply(d){try{
     document.querySelectorAll('.js-sold,.sold').forEach(function(e){if(!e.closest('#wk'))e.textContent=d.gone;});
+    document.querySelectorAll('.spl,.js-left').forEach(function(e){if(!e.closest('#wk'))e.textContent=d.left;});
     var pct=Math.round(d.gone/(d.gone+d.left)*1000)/10+'%';
     document.querySelectorAll('.js-bar,.rbf').forEach(function(e){if(!e.closest('#wk'))e.style.width=pct;});
     var rows=(d.recent||[]).slice(0,30);
@@ -13,6 +14,20 @@
     if(tr&&!tr.closest('#wk')){tr.innerHTML='';for(var k=0;k<2;k++)rows.forEach(function(r,i){var s=document.createElement('span');s.appendChild(document.createTextNode('✓ '));var b=document.createElement('b');b.textContent=nm(r);s.appendChild(b);s.appendChild(document.createTextNode(' took spot #'+(d.gone-i)+' '));var it=document.createElement('i');it.textContent='· '+r.place;s.appendChild(it);tr.appendChild(s);});}
     document.querySelectorAll('.tt').forEach(function(tt){if(tt.closest('#wk'))return;tt.innerHTML='';for(var k=0;k<2;k++)rows.forEach(function(r,i){var s=document.createElement('span');var b=document.createElement('b');b.textContent='✓ '+nm(r);s.appendChild(b);s.appendChild(document.createTextNode(' took spot #'+(d.gone-i)+' · '+r.place+' · '+dy(r.t)));tt.appendChild(s);});});
   }catch(e){}}
+  /* Barry's rule: never show a total (no 100/150/200) -- only spots taken and spots left */
+  function noTotals(){try{
+    document.querySelectorAll('s').forEach(function(e){if(/^\s*(100|150|200)\s*$/.test(e.textContent))e.style.display='none';});
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,L=[];
+    while(n=w.nextNode()){var pe=n.parentElement;if(!pe||/SCRIPT|STYLE/.test(pe.tagName)||pe.closest('#track,.tt,#wk'))continue;if(/\b(100|150|200)\b/.test(n.nodeValue))L.push(n);}
+    L.forEach(function(n){var v=n.nodeValue;
+      v=v.replace(/\b(100|150|200) SPOTS ONLY\b/g,'LIMITED SPOTS').replace(/\b(100|150|200) spots only\b/gi,'Limited spots')
+         .replace(/\ball (100|150|200) spots are taken\b/gi,'the last spot is taken')
+         .replace(/\b(the )(100|150|200) spots\b/gi,'$1spots')
+         .replace(/\bJoin the (100|150|200)\b/g,'Join them')
+         .replace(/\bOnly (100|150|200) /g,'Only ');
+      if(v!==n.nodeValue)n.nodeValue=v;});
+  }catch(e){}}
+  noTotals();
   fetch('https://raw.githubusercontent.com/bp-ops/growbotik-live/main/live.json?t='+Date.now()).then(function(r){return r.json();}).then(function(d){apply(d);setTimeout(function(){apply(d);},1500);window.addEventListener('load',function(){setTimeout(function(){apply(d);},300);});}).catch(function(){});
 })();
 </script>
