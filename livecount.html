@@ -4,6 +4,8 @@
   function nm(r){return (r.name&&r.name!=='New member')?r.name:'A new member';}
   function dy(ts){try{return new Date(ts*1000).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'});}catch(e){return '';}}
   function apply(d){try{
+    noTotals();setTimeout(noTotals,600);setTimeout(noTotals,2000);window.addEventListener('load',function(){noTotals();setTimeout(noTotals,800);});
+    document.querySelectorAll('s').forEach(function(e){if(!/^\s*(100|150|200)\s*$/.test(e.textContent))return;var t=e.nextSibling;if(t&&t.nodeType===3&&/^\s*\d+/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/^(\s*)\d+/,'$1'+d.left);});
     document.querySelectorAll('.js-sold,.sold').forEach(function(e){if(!e.closest('#wk'))e.textContent=d.gone;});
     document.querySelectorAll('.spl,.js-left').forEach(function(e){if(!e.closest('#wk'))e.textContent=d.left;});
     var pct=Math.round(d.gone/(d.gone+d.left)*1000)/10+'%';
