@@ -26,7 +26,9 @@
          .replace(/\ball (100|150|200) spots are taken\b/gi,'the last spot is taken')
          .replace(/\b(the )(100|150|200) spots\b/gi,'$1spots')
          .replace(/\bJoin the (100|150|200)\b/g,'Grab a spot')
-         .replace(/\bOnly (100|150|200) /g,'Only ');
+         .replace(/\bOnly (100|150|200) /g,'Only ')
+         .replace(/^(\s*)(100|150|200) spots(\s*)$/i,'$1spots$3')
+         .replace(/\b(100|150|200) new success stories/g,'new success stories');
       if(v!==n.nodeValue)n.nodeValue=v;});
   }catch(e){}}
   noTotals();setTimeout(noTotals,600);setTimeout(noTotals,2000);window.addEventListener('load',function(){noTotals();setTimeout(noTotals,800);});
