@@ -24,6 +24,7 @@ def first(e):
         if tok[:k] in NAMES: return tok[:k].capitalize()
     return None
 TOTAL = 200
+MAX_CAP = 250                # Itamar approved up to 50 extra spots (Barry, 10 Dec 2026): never auto-open past this
 START = 1793491200          # 2026-11-01 00:00 UTC
 REOPEN = 1796234400         # Wed 2026-12-02 20:00 Israel (18:00 UTC), when more spots opened
 AMOUNTS = {59700, 59500}
@@ -47,9 +48,9 @@ for f in sys.argv[1:]:
 ok=[c for c in seen.values() if (c.get('amount') in AMOUNTS or (c.get('amount')==TWOPAY and 'creation' in (c.get('description') or '').lower())) and c.get('status')=='succeeded' and c.get('paid') and not c.get('refunded') and c.get('created',0)>=START]
 sold=len(ok)
 cap=TOTAL
-while sold>=cap: cap+=5         # sold out -> open 5 more (Itamar: extra spots in batches of 5), never show 0
+while sold>=cap and cap<MAX_CAP: cap+=5         # sold out -> open 5 more (Itamar: extra spots in batches of 5), never show 0
 ok.sort(key=lambda c:-c['created'])
-out={'left':cap-sold,'gone':sold,'cap':cap,'since_wed':sum(c['created']>=REOPEN for c in ok),'checked':int(time.time()),
+out={'left':max(cap-sold,0),'gone':sold,'cap':cap,'since_wed':sum(c['created']>=REOPEN for c in ok),'checked':int(time.time()),
      'recent':[]}
 for c in ok[:150]:
     out['recent'].append({'name':known(c.get('receipt_email'),(c.get('billing_details') or {}).get('email')) or first(c.get('receipt_email')) or 'New member','place':place((c.get('billing_details') or {}).get('address')),'t':c['created']})
