@@ -23,7 +23,7 @@ def first(e):
     for k in range(min(len(tok),10),3,-1):
         if tok[:k] in NAMES: return tok[:k].capitalize()
     return None
-TOTAL = 200
+TOTAL = 230                  # Barry 13 Dec 2026: opened 10 more (was 200 + auto batches of 5)
 MAX_CAP = 250                # Itamar approved up to 50 extra spots (Barry, 10 Dec 2026): never auto-open past this
 START = 1793491200          # 2026-11-01 00:00 UTC
 REOPEN = 1796234400         # Wed 2026-12-02 20:00 Israel (18:00 UTC), when more spots opened
